@@ -106,7 +106,6 @@ class _Link:
         p.bytesize = 8
         p.parity = "N"
         p.stopbits = 2
-        p.timeout = 1.5
         try:
             p.dtr = True
             p.rts = False
@@ -135,10 +134,11 @@ class _Link:
         self._expect_ack("inicio")
 
     def end(self):
-        self.pipe.write(bytes([0xBA ^ self.key]))
         try:
+            self.pipe.write(bytes([0xBA ^ self.key]))
             self._read(1)
-        except errors.RadioError:
+        except Exception:
+            # Best effort: do not hide the error that got us here
             pass
 
     # --- bloques --------------------------------------------------------
@@ -176,14 +176,9 @@ def do_download(radio):
         for i, (addr, length) in enumerate(READ_BLOCKS):
             data = link.read_block(addr, length)
             mem[addr:addr + length] = data
-            _status(radio, "Leyendo de la radio", i, len(READ_BLOCKS))
+            _status(radio, "Reading from radio", i, len(READ_BLOCKS))
+    finally:
         link.end()
-    except Exception:
-        try:
-            link.end()
-        except Exception:
-            pass
-        raise
     return memmap.MemoryMapBytes(HEADER + bytes(mem))
 
 
@@ -194,14 +189,9 @@ def do_upload(radio):
     try:
         for i, (addr, length) in enumerate(WRITE_BLOCKS):
             link.write_block(addr, bytes(mem[16 + addr:16 + addr + length]))
-            _status(radio, "Escribiendo en la radio", i, len(WRITE_BLOCKS))
+            _status(radio, "Writing to radio", i, len(WRITE_BLOCKS))
+    finally:
         link.end()
-    except Exception:
-        try:
-            link.end()
-        except Exception:
-            pass
-        raise
 
 
 def _bcd_decode(raw):
@@ -274,10 +264,6 @@ class KenwoodTK2402(chirp_common.CloneModeRadio):
         rf.memory_bounds = (1, 16)
         return rf
 
-    @classmethod
-    def match_model(cls, filedata, filename):
-        return filedata[:16] == HEADER and len(filedata) == cls._memsize
-
     def sync_in(self):
         try:
             self._mmap = do_download(self)
@@ -317,17 +303,7 @@ class KenwoodTK2402(chirp_common.CloneModeRadio):
             return mem
 
         mem.immutable = ["empty"]   # los 16 canales son fijos
-        mem.freq = rx * 10
-        offset = tx * 10 - mem.freq
-        if offset == 0:
-            mem.offset = 0
-            mem.duplex = ""
-        elif abs(offset) > 10000000:
-            mem.duplex = "split"
-            mem.offset = tx * 10
-        else:
-            mem.duplex = "+" if offset > 0 else "-"
-            mem.offset = abs(offset)
+        chirp_common.split_to_offset(mem, rx * 10, tx * 10)
 
         rxt = _tone_decode(_mem.rxtone)
         txt = _tone_decode(_mem.txtone)
