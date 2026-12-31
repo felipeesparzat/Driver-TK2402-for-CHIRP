@@ -14,6 +14,7 @@ It reads and writes the 16 conventional channels in clone mode:
 * CTCSS and DCS (normal and inverted), separate RX / TX
 * High / low power, wide / narrow bandwidth, scan list
 * Optional signalling: DTMF, 2-Tone 1/2/3, Fleetsync
+* Open and save KPG-158D `.dat` files
 
 **Status:** tested on a real TK-2402 (read and write verified) and against
 CHIRP's driver test-suite. The radio calibration area is never written.
@@ -29,6 +30,10 @@ The official KPG-158D was run under Wine only to capture and compare the protoco
 Other systems should work too, but have not been tested.
 
 ### Installation
+Version 1.1.0 needs a recent CHIRP (`chirp-next`). Images (`.img`) saved with
+version 1.0.x are **not compatible**: do not upload them with this version,
+download from the radio again.
+
 1. Download `tk2402.py` from the [latest release](../../releases/latest).
 2. Start CHIRP loading the module:
    ```
@@ -65,6 +70,7 @@ Lee y escribe los 16 canales convencionales en modo clon:
 * CTCSS y DCS (normal e invertido), por separado en RX y TX
 * Potencia alta / baja, ancho de banda ancho / estrecho, lista de exploración
 * Señalización opcional: DTMF, 2-tonos 1/2/3, Fleetsync
+* Abrir y guardar archivos `.dat` del KPG-158D
 
 **Estado:** probado con una TK-2402 real (lectura y escritura verificadas) y
 con la batería de pruebas de drivers de CHIRP. El área de calibración de la
@@ -81,6 +87,10 @@ El KPG-158D oficial se usó bajo Wine solo para capturar y comparar el protocolo
 En otros sistemas debería funcionar, pero no se ha probado.
 
 ### Instalación
+La versión 1.1.0 requiere un CHIRP reciente (`chirp-next`). Las imágenes
+(`.img`) guardadas con la versión 1.0.x **no son compatibles**: no las subas
+con esta versión, vuelve a descargar desde la radio.
+
 1. Descarga `tk2402.py` de la [última versión](../../releases/latest).
 2. Inicia CHIRP cargando el módulo:
    ```
