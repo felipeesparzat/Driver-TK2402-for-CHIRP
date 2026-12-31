@@ -99,6 +99,8 @@ def _expect(radio, expected, what):
 def do_ident(radio):
     radio.pipe.baudrate = 9600
     radio.pipe.stopbits = 2
+    # The radio takes about 0.3s to answer after switching the baud rate
+    radio.pipe.timeout = 1
     radio.pipe.reset_input_buffer()
 
     radio.pipe.write(b'PROGRAM')
